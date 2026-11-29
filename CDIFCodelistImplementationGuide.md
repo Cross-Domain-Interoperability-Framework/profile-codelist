@@ -1,4 +1,4 @@
-\---
+---
 
 title: CDIF Codelist Profile Classes and Properties
 date: 2026-09-26
@@ -10,7 +10,7 @@ This document describes all classes and properties for the CDIF Codelist profile
 
 The implementation uses the [SKOS (Simple Knowledge Organization System)](https://www.w3.org/TR/skos-reference/) vocabulary with JSON-LD serialization. This profile aligns with the approach described in ['Modelling of Eurostat's Statistical Classifications in ShowVoc'](https://cros.ec.europa.eu/book-page/modeling-eurostats-statistical-classifications-showvoc).
 
-This guide is organized by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `\_sources/profiles/cdifProfile/cdifCodelist/schema.yaml` in the [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
+This guide is organized by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifCodelist/schema.yaml` in the [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
 
 # Table of contents
 
@@ -236,9 +236,9 @@ The value of [`schema:subjectOf`](#schemasubjectof): a catalog record describing
 ```json
 "schema:subjectOf": {
   "@id": "https://example.org/vocab/myCodelist/record",
-  "@type": \["schema:Dataset"],
-  "schema:additionalType": \[{"@id": "dcat:CatalogRecord"}],
-  "dcterms:conformsTo": \[{"@id": "https://w3id.org/cdif/codelist/2.0"}],
+  "@type": ["schema:Dataset"],
+  "schema:additionalType": [{"@id": "dcat:CatalogRecord"}],
+  "dcterms:conformsTo": [{"@id": "https://w3id.org/cdif/codelist/2.0"}],
   "schema:about": {"@id": "https://example.org/vocab/myCodelist"}
 }
 ```
@@ -285,7 +285,7 @@ The structured form of [`schema:identifier`](#schemaidentifier), for identifiers
 
 ```json
 {
-  "@type": \["schema:PropertyValue"],
+  "@type": ["schema:PropertyValue"],
   "schema:propertyID": "https://registry.identifiers.org/registry/doi",
   "schema:value": "10.5683/SP2/TTJNIU",
   "schema:url": "https://doi.org/10.5683/SP2/TTJNIU"
@@ -314,20 +314,20 @@ Any concept that appears as a value of `skos:narrower` **must** also declare `sk
 ```json
 {
   "@id": "sf:anysampledfeature",
-  "@type": \["skos:Concept"],
+  "@type": ["skos:Concept"],
   "skos:prefLabel": "Any sampled feature",
   "skos:notation": "anysampledfeature",
   "skos:definition": "Top concept",
-  "skos:inScheme": \[{"@id": "sf:sampledfeaturevocabulary"}],
-  "skos:narrower": \[
+  "skos:inScheme": [{"@id": "sf:sampledfeaturevocabulary"}],
+  "skos:narrower": [
     {
       "@id": "sf:earthmaterial",
-      "@type": \["skos:Concept"],
+      "@type": ["skos:Concept"],
       "skos:prefLabel": "Natural Solid Material",
       "skos:notation": "earthmaterial",
       "skos:definition": "A naturally occurring solid material.",
-      "skos:inScheme": \[{"@id": "sf:sampledfeaturevocabulary"}],
-      "skos:broader": \[{"@id": "sf:anysampledfeature"}]
+      "skos:inScheme": [{"@id": "sf:sampledfeaturevocabulary"}],
+      "skos:broader": [{"@id": "sf:anysampledfeature"}]
     }
   ]
 }

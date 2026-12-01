@@ -8,7 +8,12 @@
   "@type": [
     "skos:ConceptScheme"
   ],
-  "skos:prefLabel": "iSamples Materials Vocabulary",
+  "skos:prefLabel": [
+    {
+      "@value": "iSamples Materials Vocabulary",
+      "@language": "en"
+    }
+  ],
   "schema:identifier": "https://w3id.org/isample/vocabulary/material/",
   "schema:dateModified": "2024-01-01",
   "schema:url": "https://w3id.org/isample/vocabulary/material/",
@@ -21,7 +26,10 @@
       "@type": [
         "skos:Concept"
       ],
-      "skos:prefLabel": "Material",
+      "skos:prefLabel": {
+        "@value": "Material",
+        "@language": "en"
+      },
       "skos:definition": "Top Concept in iSamples Material Category scheme",
       "skos:inScheme": [
         {

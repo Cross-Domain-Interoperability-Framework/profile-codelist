@@ -1,10 +1,20 @@
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix schema: <http://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+cdifd:CDIFCodelistAccessShape a sh:NodeShape ;
+    sh:message "Either schema:license or schema:conditionsOfAccess must be provided." ;
+    sh:or ( [ a sh:PropertyShape ;
+                sh:minCount 1 ;
+                sh:path schema:license ] [ a sh:PropertyShape ;
+                sh:minCount 1 ;
+                sh:path schema:conditionsOfAccess ] ) ;
+    sh:targetClass skos:ConceptScheme .
 
 cdifd:CDIFCodelistConceptPrefLabelShape a sh:NodeShape ;
     sh:message "skos:prefLabel is required on every concept." ;
@@ -17,8 +27,12 @@ cdifd:CDIFCodelistConceptShape a sh:NodeShape ;
     sh:message "A CDIF codelist concept must have a resolvable IRI as @id." ;
     sh:nodeKind sh:IRI ;
     sh:property [ a sh:PropertyShape ;
+            sh:class skos:Concept ;
+            sh:message "skos:broader should reference a skos:Concept." ;
+            sh:path skos:broader ;
+            sh:severity sh:Warning ],
+        [ a sh:PropertyShape ;
             sh:class skos:ConceptScheme ;
-            sh:maxCount 1 ;
             sh:message "Every concept must declare skos:inScheme referencing its ConceptScheme." ;
             sh:minCount 1 ;
             sh:path skos:inScheme ],
@@ -35,27 +49,38 @@ cdifd:CDIFCodelistConformsToShape a sh:NodeShape ;
             sh:hasValue <https://w3id.org/cdif/codelist/2.0> ;
             sh:message "A subjectOf catalog record on a CDIF codelist must include dcterms:conformsTo <https://w3id.org/cdif/codelist/2.0>." ;
             sh:minCount 1 ;
-            sh:path dcterms:conformsTo ] ;
+            sh:path dcterms:conformsTo ;
+            sh:severity sh:Warning ] ;
     sh:target [ a sh:SPARQLTarget ;
-            sh:prefixes cdifd: ;
             sh:select """
                 PREFIX schema: <http://schema.org/>
+                PREFIX dcat: <http://www.w3.org/ns/dcat#>
                 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-                SELECT ?this WHERE {
-                    ?dataset schema:subjectOf ?this .
-                    ?dataset a skos:ConceptScheme .
+                SELECT DISTINCT ?this WHERE {
+                    ?this a schema:Dataset ;
+                          schema:additionalType dcat:CatalogRecord .
+                    { ?this schema:about ?resource } UNION { ?resource schema:subjectOf ?this }
+                    ?resource a skos:ConceptScheme .
                 }
             """ ] .
 
+cdifd:CDIFCodelistNarrowerBroaderShape a sh:NodeShape ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+            sh:message "A concept given as a skos:narrower value must declare skos:broader pointing back to its parent ({?parent})." ;
+            sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT $this ?parent
+            WHERE {
+                ?parent skos:narrower $this .
+                $this skos:inScheme ?scheme .
+                FILTER NOT EXISTS { $this skos:broader ?parent }
+            }
+        """ ] ;
+    sh:targetObjectsOf skos:narrower .
+
 cdifd:CDIFCodelistShape a sh:NodeShape ;
-    sh:message "A CDIF codelist must have a resolvable IRI as @id.",
-        "Either schema:license or schema:conditionsOfAccess must be provided." ;
+    sh:message "A CDIF codelist must have a resolvable IRI as @id." ;
     sh:nodeKind sh:IRI ;
-    sh:or ( [ a sh:PropertyShape ;
-                sh:minCount 1 ;
-                sh:path schema:license ] [ a sh:PropertyShape ;
-                sh:minCount 1 ;
-                sh:path schema:conditionsOfAccess ] ) ;
     sh:property [ a sh:PropertyShape ;
             sh:message "schema:identifier is required on a CDIF codelist (string or PropertyValue)." ;
             sh:minCount 1 ;
@@ -91,13 +116,11 @@ cdifd:CDIFDefinedTermShape a sh:NodeShape ;
                         sh:minCount 1 ;
                         sh:path schema:termCode ] ] ) ;
     sh:property [ sh:message "inDefinedTermSet identifies the controlled vocabulary from which this term comes; should be a URI or string identifier" ;
-            sh:minCount 0 ;
             sh:or ( [ sh:nodeKind sh:IRI ] [ sh:datatype xsd:string ] ) ;
             sh:path schema:inDefinedTermSet ;
             sh:severity sh:Info ],
         [ sh:datatype xsd:string ;
             sh:message "schema:termCode (a short code or notation for the term within its vocabulary, analogous to skos:notation), if given, must be a string." ;
-            sh:minCount 0 ;
             sh:path schema:termCode ;
             sh:severity sh:Warning ],
         [ sh:datatype xsd:string ;
@@ -134,14 +157,21 @@ cdifd:CDIFIdentifierShape a sh:NodeShape ;
                         sh:message "identifier rules. a value for the identifier should be provided; can provide either full URI or identifier token part of URI if a url is provided." ;
                         sh:minCount 1 ;
                         sh:path schema:value ] ] [ sh:property [ sh:datatype xsd:string ;
-                        sh:message "identifier rules. schema:url is expected to be a resolvable HTTP URI, but we aren't testing to see if the URL resolves..." ;
+                        sh:message "identifier rules. schema:url must be a URI with no spaces; we aren't testing to see if it resolves..." ;
                         sh:minCount 1 ;
                         sh:path schema:url ;
-                        sh:pattern "^https?:\\/\\/[^\\s]+$" ] ] ) ;
-    sh:property [ sh:message "identifier rules. for an identifier, the property ID is expected to specify an identifier scheme. Get values from https://registry.identifiers.org/registry/ for interoperability" ;
+                        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$" ] ] ) ;
+    sh:property [ sh:message "identifier rules. schema:url should be a resolvable http(s) URL, e.g. https://doi.org/10.5066/F7VX0DMQ." ;
+            sh:path schema:url ;
+            sh:pattern "^https?://[^\\s]+$" ;
+            sh:severity sh:Warning ],
+        [ sh:message "identifier rules. for an identifier, the property ID is expected to specify an identifier scheme. Get values from https://registry.identifiers.org/registry/ for interoperability" ;
             sh:minCount 1 ;
+            sh:path schema:propertyID ;
+            sh:severity sh:Warning ],
+        [ sh:message "identifier rules. schema:propertyID, if given, must be an IRI, a non-empty string, or a schema:DefinedTerm naming the identifier scheme." ;
             sh:or ( [ sh:nodeKind sh:IRI ] [ sh:datatype xsd:string ;
-                        sh:minLength 5 ] [ sh:class schema:DefinedTerm ] ) ;
+                        sh:minLength 1 ] [ sh:class schema:DefinedTerm ] ) ;
             sh:path schema:propertyID ;
             sh:severity sh:Warning ],
         [ sh:datatype xsd:string ;
@@ -167,21 +197,19 @@ cdifd:CDIFIdentifierShape a sh:NodeShape ;
       }""" ] .
 
 cdifd:CDIFIdentifierTypeTermShape a sh:NodeShape ;
-    sh:message "identifier rules. A Term must have a name (label) or an identifier. It should have both!." ;
+    sh:message "A DefinedTerm used as a schema:propertyID should have a schema:identifier." ;
     sh:property [ sh:message "identifier rules. a defined term should have an identifier that is a resolvable URI" ;
             sh:minCount 1 ;
             sh:or ( [ sh:nodeKind sh:Literal ] [ sh:and ( [ sh:class schema:PropertyValue ] [ sh:or ( [ sh:property [ sh:datatype xsd:string ;
                                                         sh:message "identifier rules. a value for the identifier should be provided; can provide either full URI or identifier token part of URI if a url is provided." ;
                                                         sh:minCount 1 ;
                                                         sh:path schema:value ] ] [ sh:property [ sh:datatype xsd:string ;
-                                                        sh:message "identifier rules. value must be a resolvable URL, but we aren't testing to see if the URL resolves..... Can't get xsd:anyURI to work with JSON Schema validation..." ;
+                                                        sh:message "identifier rules. schema:url must be a URI with no spaces; we aren't testing to see if it resolves..." ;
                                                         sh:minCount 1 ;
                                                         sh:path schema:url ;
-                                                        sh:pattern "^https?:\\/\\/[^\\s]+$" ] ] ) ] ) ] ) ;
+                                                        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$" ] ] ) ] ) ] ) ;
             sh:path schema:identifier ] ;
     sh:target [ a sh:SPARQLTarget ;
-            sh:prefixes ( [ sh:namespace "http://schema.org/" ;
-                        sh:prefix "schema" ] ) ;
             sh:select """
       PREFIX schema: <http://schema.org/>
       SELECT DISTINCT ?this
@@ -192,16 +220,22 @@ cdifd:CDIFIdentifierTypeTermShape a sh:NodeShape ;
           )
         }""" ] .
 
-<https://cdif.org/validation/0.1/skos#ConceptShape> a sh:NodeShape ;
+cdifd:ConceptShape a sh:NodeShape ;
     sh:message "A SKOS Concept must have at least a prefLabel." ;
     sh:nodeKind sh:BlankNodeOrIRI ;
     sh:property [ sh:message "A skos:prefLabel must be a string or a language-tagged string." ;
             sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:path skos:prefLabel ],
-        <https://cdif.org/validation/0.1/skos#conceptPrefLabelProperty> ;
+        cdifd:conceptPrefLabelProperty ;
     sh:targetClass skos:Concept .
 
-<https://cdif.org/validation/0.1/skos#conceptBroaderNotSelfShape> a sh:NodeShape ;
+cdifd:catalogRecordNotAClassShape a sh:NodeShape ;
+    sh:message "dcat:CatalogRecord must not be an @type. Type the catalog record schema:Dataset and give dcat:CatalogRecord in schema:additionalType as the IRI reference {\"@id\": \"dcat:CatalogRecord\"}." ;
+    sh:not [ sh:nodeKind sh:BlankNodeOrIRI ] ;
+    sh:severity sh:Violation ;
+    sh:targetClass dcat:CatalogRecord .
+
+cdifd:conceptBroaderNotSelfShape a sh:NodeShape ;
     sh:sparql [ sh:message "A Concept must not declare itself as skos:broader (reflexive hierarchy)." ;
             sh:select """
             PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
@@ -212,11 +246,16 @@ cdifd:CDIFIdentifierTypeTermShape a sh:NodeShape ;
         """ ] ;
     sh:targetClass skos:Concept .
 
-<https://cdif.org/validation/0.1/skos#prefLabelUniqueLangShape> a sh:NodeShape ;
+cdifd:prefLabelUniqueLangShape a sh:NodeShape ;
     sh:property [ sh:message "A Concept should have at most one skos:prefLabel per language tag (SKOS integrity condition S14)." ;
             sh:path skos:prefLabel ;
             sh:uniqueLang true ] ;
     sh:targetClass skos:Concept .
+
+cdifd:conceptPrefLabelProperty a sh:PropertyShape ;
+    sh:message "Every skos:Concept must have at least one skos:prefLabel." ;
+    sh:minCount 1 ;
+    sh:path skos:prefLabel .
 
 cdifd:termLabelProperty a sh:PropertyShape ;
     sh:datatype xsd:string ;
@@ -224,9 +263,4 @@ cdifd:termLabelProperty a sh:PropertyShape ;
     sh:minCount 1 ;
     sh:minLength 1 ;
     sh:path schema:name .
-
-<https://cdif.org/validation/0.1/skos#conceptPrefLabelProperty> a sh:PropertyShape ;
-    sh:message "Every skos:Concept must have at least one skos:prefLabel." ;
-    sh:minCount 1 ;
-    sh:path skos:prefLabel .
 

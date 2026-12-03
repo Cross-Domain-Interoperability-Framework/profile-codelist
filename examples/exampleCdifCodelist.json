@@ -2,7 +2,9 @@
   "@context": {
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "schema": "http://schema.org/",
-    "mat": "https://w3id.org/isample/vocabulary/material/"
+    "mat": "https://w3id.org/isample/vocabulary/material/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "dcat": "http://www.w3.org/ns/dcat#"
   },
   "@id": "mat:materialsvocabulary",
   "@type": [
@@ -20,6 +22,25 @@
   "schema:license": [
     "https://creativecommons.org/licenses/by/4.0/"
   ],
+  "schema:subjectOf": {
+    "@id": "https://w3id.org/isample/vocabulary/material/catalogrecord",
+    "@type": [
+      "schema:Dataset"
+    ],
+    "schema:additionalType": [
+      {
+        "@id": "dcat:CatalogRecord"
+      }
+    ],
+    "schema:about": {
+      "@id": "mat:materialsvocabulary"
+    },
+    "dcterms:conformsTo": [
+      {
+        "@id": "https://w3id.org/cdif/codelist/2.0"
+      }
+    ]
+  },
   "skos:hasTopConcept": [
     {
       "@id": "mat:material",

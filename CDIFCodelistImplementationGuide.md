@@ -54,8 +54,8 @@ The profile defines three classes.
 |class|`@type` token|role|
 |-|-|-|
 |[skos:ConceptScheme](#skosconceptscheme)|`skos:ConceptScheme`|The codelist itself. The document root.|
-|[CdifCodelistConcept](#cdifcodelistconcept)|*not constrained — see below*|One term or code in the codelist.|
-|[schema:Dataset](#schemadataset-the-catalog-record)|`schema:Dataset` + `dcat:CatalogRecord`|The catalog record that describes the codelist as CDIF metadata. The value of `schema:subjectOf`.|
+|[CdifCodelistConcept](#cdifcodelistconcept)|`skos:Concept`|One term or code in the codelist.|
+|[schema:Dataset](#schemadataset-the-catalog-record)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The catalog record that describes the codelist as CDIF metadata. The value of `schema:subjectOf`.|
 
 Values that are structures rather than classes in their own right — object references, `schema:PropertyValue` — are described under [Value types](#value-types).
 
@@ -68,7 +68,7 @@ The root object representing the codelist or classification scheme.
 |property|cardinality|content|
 |-|-|-|
 |`@id`|**Required**|string (URI)|
-|`skos:prefLabel`|**Required**|string|
+|`skos:prefLabel`|**Required**|string, language-tagged value, or array of language-tagged values|
 |`schema:identifier`|**Required**|string or `schema:PropertyValue`|
 |`schema:dateModified`|**Required**|string (ISO 8601)|
 |`skos:hasTopConcept`|**Required**, repeatable|array of `CdifCodelistConcept`, at least one|
@@ -102,8 +102,8 @@ The root object representing the codelist or classification scheme.
 ### skos:prefLabel
 
 * **Cardinality:** Required
-* **Content:** string
-* **Description:** Preferred lexical label for the concept scheme. Each language should appear at most once; two values with duplicate `@language` tags are non-conformant, and consumers may reject the document or arbitrarily pick one. Alternate labels (acronyms, spelling variants, obsolete names) belong on `skos:altLabel`, not here. See [Language tagging](#language-tagging) — the schema currently accepts a bare string only.
+* **Content:** string, [language-tagged value](#language-tagging), or array of language-tagged values
+* **Description:** Preferred lexical label for the concept scheme. Each language should appear at most once; two values with duplicate `@language` tags are non-conformant, and consumers may reject the document or arbitrarily pick one. Alternate labels (acronyms, spelling variants, obsolete names) belong on `skos:altLabel`, not here. See [Language tagging](#language-tagging) for the language-tagged and array forms.
 
 ### schema:identifier
 
@@ -168,20 +168,27 @@ A SKOS Concept constrained for CDIF codelist use: one term, category or code in 
 |property|cardinality|content|
 |-|-|-|
 |`@id`|**Required**|string (URI)|
+|`@type`|**Required**, repeatable|array of string containing `skos:Concept`|
 |`skos:inScheme`|**Required**, repeatable|array of object reference|
-|`skos:prefLabel`|**Required**|string|
+|`skos:prefLabel`|**Required**|string, language-tagged value, or array of language-tagged values|
 |`skos:notation`|**Required**|string|
 |`skos:definition`|Optional|string|
 |`skos:narrower`|Optional, repeatable|array of `CdifCodelistConcept` or object reference|
 |`skos:broader`|Required if this concept is a `skos:narrower` value; repeatable|array of object reference|
 
-The profile assigns this class **no `@type` property**. Nothing in the schema requires a concept to be typed `skos:Concept`, and the SHACL shapes target that class, so an untyped concept is checked by none of them. Type your concepts `skos:Concept` regardless.
+Every concept must be typed `skos:Concept`, as the scheme is typed `skos:ConceptScheme`. The SHACL shapes target that class, so the type is also what brings a concept under them.
 
 ### @id
 
 * **Cardinality:** Required
 * **Content:** string (URI)
 * **Description:** Globally unique, resolvable URI for this concept.
+
+### @type
+
+* **Cardinality:** Required, Repeatable
+* **Content:** array of string, at least one, containing `skos:Concept`
+* **Description:** Types the concept. Must contain `skos:Concept`.
 
 ### skos:inScheme
 
@@ -192,7 +199,7 @@ The profile assigns this class **no `@type` property**. Nothing in the schema re
 ### skos:prefLabel
 
 * **Cardinality:** Required
-* **Content:** string
+* **Content:** string, [language-tagged value](#language-tagging), or array of language-tagged values
 * **Description:** Preferred lexical label for this concept. At most one per language, enforced in SHACL by `sh:uniqueLang`. Alternate labels go on `skos:altLabel`. See [Language tagging](#language-tagging).
 
 ### skos:notation
@@ -296,9 +303,18 @@ The structured form of [`schema:identifier`](#schemaidentifier), for identifiers
 
 [^ Back to TOC](#table-of-contents)
 
-**The schema currently types every label and note in this profile as a plain `string`.** A language-tagged value object — `{"@value": "Material", "@language": "en"}` — is *not* accepted by `skos:prefLabel`, `skos:definition` or `skos:note` here, even though the schema's own property descriptions say a language-tagged value or an array of them may be supplied.
+`skos:prefLabel`, on the scheme and on each concept, accepts a plain string, a single language-tagged value, or an array of language-tagged values. A language-tagged value is a JSON-LD value object:
 
-This is an inconsistency between the schema's constraints and its prose, and a divergence from the [Concept Scheme profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-conceptscheme), whose `LanguageTaggedValue` type is accepted on the equivalent properties. It is recorded here rather than resolved silently: as the schema stands, a multilingual codelist cannot be expressed in this profile, and what validates is a bare string.
+```json
+{"@value": "Material", "@language": "en"}
+```
+
+* `@value` — **Required**. string; the text of the label.
+* `@language` — **Required**. string; a BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW) matching `^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$`.
+
+No other keys are allowed. The array form accepts **only** language-tagged values: a single bare string is valid on its own, but a plain string mixed into an array of labels is not. Each language should appear at most once. A multilingual codelist supplies an array with one language-tagged value per language; a label with no language tag is written as a plain string.
+
+`skos:definition` (on the scheme and on concepts) and `skos:note` (on the scheme) stay plain strings: a language-tagged value is not accepted there. This differs from the [Concept Scheme profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-conceptscheme), which also accepts language-tagged values on `skos:definition` and `skos:note`.
 
 # Bidirectional hierarchy
 
@@ -339,7 +355,7 @@ Any concept that appears as a value of `skos:narrower` **must** also declare `sk
 
 Unlike other CDIF profiles, the Codelist profile does **not** require every repeatable property to be serialized as an array. This recognizes standard SKOS practice, which allows either a single value or an array for literal values.
 
-Which properties are arrays is set per property, and the [class tables](#classes) above are authoritative. In particular `skos:inScheme`, `skos:broader`, `schema:license` and `skos:hasTopConcept` **are** arrays in this profile even when they carry a single value, while `skos:prefLabel`, `skos:notation`, `skos:definition` and `skos:note` are single strings.
+Which properties are arrays is set per property, and the [class tables](#classes) above are authoritative. In particular `skos:inScheme`, `skos:broader`, `schema:license` and `skos:hasTopConcept` **are** arrays in this profile even when they carry a single value, while `skos:notation`, `skos:definition` and `skos:note` are single strings, and `skos:prefLabel` is a string, a language-tagged value, or an array of language-tagged values.
 
 Consumers should test whether a value is a scalar or an array before iterating.
 
@@ -351,6 +367,7 @@ JSON-LD validation here is open-world: properties the profile does not declare a
 
 * `skos:altLabel` — alternative labels (acronyms, abbreviations, spelling variants).
 * `skos:topConceptOf` — the inverse of `skos:hasTopConcept`; the scheme(s) for which a concept is a top concept.
+* `skos:note` on a concept — the scheme declares `skos:note`, but `CdifCodelistConcept` does not.
 * `schema:creator` — author or maintainer of the vocabulary.
 
 Use them where they help. Do not rely on validation to check them, and do not treat their presence as a conformance requirement.

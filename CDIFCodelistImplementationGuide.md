@@ -176,7 +176,7 @@ A SKOS Concept constrained for CDIF codelist use: one term, category or code in 
 |`skos:narrower`|Optional, repeatable|array of `CdifCodelistConcept` or object reference|
 |`skos:broader`|Required if this concept is a `skos:narrower` value; repeatable|array of object reference|
 
-Every concept must be typed `skos:Concept`, as the scheme is typed `skos:ConceptScheme`. The SHACL shapes target that class, so the type is also what brings a concept under them.
+Every concept must be typed `skos:Concept`, as the scheme is typed `skos:ConceptScheme`. The main SHACL concept rules (IRI `@id`, `skos:inScheme`, `skos:notation`, `skos:prefLabel`) apply by position, to every value of `skos:hasTopConcept` or `skos:narrower`, whatever its type; the type brings a concept under the few shapes that target `skos:Concept` (prefLabel datatype and one-per-language, no reflexive `skos:broader`), and a top concept must carry it.
 
 ### @id
 
@@ -377,7 +377,7 @@ Use them where they help. Do not rely on validation to check them, and do not tr
 [^ Back to TOC](#table-of-contents)
 
 * **JSON Schema** validates structure: the scheme's required properties (`@id`, `skos:prefLabel`, `schema:identifier`, `schema:dateModified`, `skos:hasTopConcept`, and at least one of `schema:license` / `schema:conditionsOfAccess`); each concept's required properties (`@id`, `skos:inScheme`, `skos:prefLabel`, `skos:notation`); the catalog record's required properties when `schema:subjectOf` is present; and bidirectional hierarchy, in that an inline `skos:narrower` concept must declare `skos:broader`.
-* **SHACL** validates RDF constraints: `sh:uniqueLang` on `skos:prefLabel`, `sh:class skos:ConceptScheme` on `skos:inScheme`, `sh:class skos:Concept` on `skos:broader`, and the `narrowerImpliesBroaderShape` SPARQL-targeted rule.
+* **SHACL** validates RDF constraints. On the scheme: an IRI `@id`, `schema:identifier`, exactly one `schema:dateModified` matching an ISO 8601 date pattern, at least one `skos:hasTopConcept` typed `skos:Concept`, and `schema:license` or `schema:conditionsOfAccess`. On each concept reached by `skos:hasTopConcept` or `skos:narrower`: an IRI `@id`, `skos:inScheme` with `sh:class skos:ConceptScheme`, a string `skos:notation`, `skos:prefLabel`, and (`CDIFCodelistNarrowerBroaderShape`) a `skos:broader` back to its parent for a `skos:narrower` value; `sh:class skos:Concept` on `skos:broader` is only a Warning. On anything typed `skos:Concept`: `skos:prefLabel` as a string or language-tagged string, `sh:uniqueLang`, and no reflexive `skos:broader`. A catalog record that omits `codelist/2.0` gets a Warning.
 
 The two layers do not check the same things, and neither is a superset of the other. A document that passes JSON Schema can still fail SHACL — most commonly on `sh:uniqueLang`, which JSON Schema cannot express.
 

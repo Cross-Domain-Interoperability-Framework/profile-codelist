@@ -8,9 +8,9 @@ date: 2026-09-26
 
 This document describes all classes and properties for the CDIF Codelist profile, which defines how classification schemes used to populate data values are represented as SKOS ConceptSchemes in JSON-LD. The profile composes the base SKOS ConceptScheme and Concept building blocks with CDIF-specific constraints: CDIF core metadata properties for the scheme, and notation (code) values and labels for all concepts. If the terms in the codelist are hierarchical, both broader and narrower relations must be asserted.
 
-The implementation uses the [SKOS (Simple Knowledge Organization System)](https://www.w3.org/TR/skos-reference/) vocabulary with JSON-LD serialization. This profile aligns with the approach described in ['Modelling of Eurostat's Statistical Classifications in ShowVoc'](https://cros.ec.europa.eu/book-page/modeling-eurostats-statistical-classifications-showvoc).
+The implementation uses the [SKOS (Simple Knowledge Organization System)](https://www.w3.org/TR/skos-reference/) vocabulary with JSON-LD serialisation. This profile aligns with the approach described in ['Modelling of Eurostat's Statistical Classifications in ShowVoc'](https://cros.ec.europa.eu/book-page/modeling-eurostats-statistical-classifications-showvoc).
 
-This guide is organized by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifCodelist/schema.yaml` in the [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
+This guide is organised by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifCodelist/schema.yaml` in the [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
 
 # Table of contents
 
@@ -19,7 +19,7 @@ This guide is organized by **class**: each class the profile defines gets a sect
 
   * [skos:ConceptScheme](#skosconceptscheme)
   * [CdifCodelistConcept](#cdifcodelistconcept)
-  * [schema:Dataset (the catalog record)](#schemadataset-the-catalog-record)
+  * [schema:Dataset (the catalogue record)](#schemadataset-the-catalogue-record)
 * [Value types](#value-types)
 
   * [Object reference](#object-reference)
@@ -43,7 +43,7 @@ This guide is organized by **class**: each class the profile defines gets a sect
 }
 ```
 
-Note that `schema` binds to `http://schema.org/` — the `http` form, not `https`. The two are different IRIs and only the `http` form is recognized here.
+Note that `schema` binds to `http://schema.org/` — the `http` form, not `https`. The two are different IRIs and only the `http` form is recognised here.
 
 # Classes
 
@@ -55,7 +55,7 @@ The profile defines three classes.
 |-|-|-|
 |[skos:ConceptScheme](#skosconceptscheme)|`skos:ConceptScheme`|The codelist itself. The document root.|
 |[CdifCodelistConcept](#cdifcodelistconcept)|`skos:Concept`|One term or code in the codelist.|
-|[schema:Dataset](#schemadataset-the-catalog-record)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The catalog record that describes the codelist as CDIF metadata. The value of `schema:subjectOf`.|
+|[schema:Dataset](#schemadataset-the-catalogue-record)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The catalogue record that describes the codelist as CDIF metadata. The value of `schema:subjectOf`.|
 
 Values that are structures rather than classes in their own right — object references, `schema:PropertyValue` — are described under [Value types](#value-types).
 
@@ -156,7 +156,7 @@ The root object representing the codelist or classification scheme.
 ### schema:subjectOf
 
 * **Cardinality:** Optional
-* **Content:** [schema:Dataset](#schemadataset-the-catalog-record)
+* **Content:** [schema:Dataset](#schemadataset-the-catalogue-record)
 * **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes.
 
 ## CdifCodelistConcept
@@ -226,11 +226,11 @@ Every concept must be typed `skos:Concept`, as the scheme is typed `skos:Concept
 * **Content:** array of [object reference](#object-reference)
 * **Description:** Broader (parent) concepts, as sealed `{"@id": "parent-concept-uri"}` references. Any concept that is the target of another concept's `skos:narrower` must point back. Top concepts should **not** carry `skos:broader` within the scheme. See [Bidirectional hierarchy](#bidirectional-hierarchy).
 
-## schema:Dataset (the catalog record)
+## schema:Dataset (the catalogue record)
 
 [^ Back to TOC](#table-of-contents)
 
-The value of [`schema:subjectOf`](#schemasubjectof): a catalog record describing the codelist as CDIF-conformant metadata. This is where profile conformance is declared. The record is typed `schema:Dataset` and marked as a catalog record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
+The value of [`schema:subjectOf`](#schemasubjectof): a catalogue record describing the codelist as CDIF-conformant metadata. This is where profile conformance is declared. The record is typed `schema:Dataset` and marked as a catalogue record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
 
 |property|cardinality|content|
 |-|-|-|
@@ -353,7 +353,7 @@ Any concept that appears as a value of `skos:narrower` **must** also declare `sk
 
 [^ Back to TOC](#table-of-contents)
 
-Unlike other CDIF profiles, the Codelist profile does **not** require every repeatable property to be serialized as an array. This recognizes standard SKOS practice, which allows either a single value or an array for literal values.
+Unlike other CDIF profiles, the Codelist profile does **not** require every repeatable property to be serialised as an array. This recognises standard SKOS practice, which allows either a single value or an array for literal values.
 
 Which properties are arrays is set per property, and the [class tables](#classes) above are authoritative. In particular `skos:inScheme`, `skos:broader`, `schema:license` and `skos:hasTopConcept` **are** arrays in this profile even when they carry a single value, while `skos:notation`, `skos:definition` and `skos:note` are single strings, and `skos:prefLabel` is a string, a language-tagged value, or an array of language-tagged values.
 
@@ -376,8 +376,8 @@ Use them where they help. Do not rely on validation to check them, and do not tr
 
 [^ Back to TOC](#table-of-contents)
 
-* **JSON Schema** validates structure: the scheme's required properties (`@id`, `skos:prefLabel`, `schema:identifier`, `schema:dateModified`, `skos:hasTopConcept`, and at least one of `schema:license` / `schema:conditionsOfAccess`); each concept's required properties (`@id`, `skos:inScheme`, `skos:prefLabel`, `skos:notation`); the catalog record's required properties when `schema:subjectOf` is present; and bidirectional hierarchy, in that an inline `skos:narrower` concept must declare `skos:broader`.
-* **SHACL** validates RDF constraints. On the scheme: an IRI `@id`, `schema:identifier`, exactly one `schema:dateModified` matching an ISO 8601 date pattern, at least one `skos:hasTopConcept` typed `skos:Concept`, and `schema:license` or `schema:conditionsOfAccess`. On each concept reached by `skos:hasTopConcept` or `skos:narrower`: an IRI `@id`, `skos:inScheme` with `sh:class skos:ConceptScheme`, a string `skos:notation`, `skos:prefLabel`, and (`CDIFCodelistNarrowerBroaderShape`) a `skos:broader` back to its parent for a `skos:narrower` value; `sh:class skos:Concept` on `skos:broader` is only a Warning. On anything typed `skos:Concept`: `skos:prefLabel` as a string or language-tagged string, `sh:uniqueLang`, and no reflexive `skos:broader`. A catalog record that omits `codelist/2.0` gets a Warning.
+* **JSON Schema** validates structure: the scheme's required properties (`@id`, `skos:prefLabel`, `schema:identifier`, `schema:dateModified`, `skos:hasTopConcept`, and at least one of `schema:license` / `schema:conditionsOfAccess`); each concept's required properties (`@id`, `skos:inScheme`, `skos:prefLabel`, `skos:notation`); the catalogue record's required properties when `schema:subjectOf` is present; and bidirectional hierarchy, in that an inline `skos:narrower` concept must declare `skos:broader`.
+* **SHACL** validates RDF constraints. On the scheme: an IRI `@id`, `schema:identifier`, exactly one `schema:dateModified` matching an ISO 8601 date pattern, at least one `skos:hasTopConcept` typed `skos:Concept`, and `schema:license` or `schema:conditionsOfAccess`. On each concept reached by `skos:hasTopConcept` or `skos:narrower`: an IRI `@id`, `skos:inScheme` with `sh:class skos:ConceptScheme`, a string `skos:notation`, `skos:prefLabel`, and (`CDIFCodelistNarrowerBroaderShape`) a `skos:broader` back to its parent for a `skos:narrower` value; `sh:class skos:Concept` on `skos:broader` is only a Warning. On anything typed `skos:Concept`: `skos:prefLabel` as a string or language-tagged string, `sh:uniqueLang`, and no reflexive `skos:broader`. A catalogue record that omits `codelist/2.0` gets a Warning.
 
 The two layers do not check the same things, and neither is a superset of the other. A document that passes JSON Schema can still fail SHACL — most commonly on `sh:uniqueLang`, which JSON Schema cannot express.
 

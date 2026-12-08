@@ -57,7 +57,7 @@ cdifd:CDIFCodelistConformsToShape a sh:NodeShape ;
             sh:message "A subjectOf catalog record on a CDIF codelist must include dcterms:conformsTo <https://w3id.org/cdif/codelist/2.0>." ;
             sh:minCount 1 ;
             sh:path dcterms:conformsTo ;
-            sh:severity sh:Warning ] ;
+            sh:severity sh:Violation ] ;
     sh:target [ a sh:SPARQLTarget ;
             sh:select """
                 PREFIX schema: <http://schema.org/>

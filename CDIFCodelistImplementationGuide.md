@@ -72,8 +72,8 @@ The root object representing the codelist or classification scheme.
 |`schema:identifier`|**Required**|string or `schema:PropertyValue`|
 |`schema:dateModified`|**Required**|string (ISO 8601)|
 |`skos:hasTopConcept`|**Required**, repeatable|`CdifCodelistConcept`, or array of them with at least one|
-|`schema:license`|Required if no `schema:conditionsOfAccess`|string or object reference, or array of either|
-|`schema:conditionsOfAccess`|Required if no `schema:license`|string, or array of string|
+|`schema:license`|Required if no `schema:conditionsOfAccess`|array of: string, object reference, or labeled link|
+|`schema:conditionsOfAccess`|Required if no `schema:license`|array of: string, object reference, or labeled link|
 |`@context`|Optional|object|
 |`@type`|**Required**, repeatable|array of string containing `skos:ConceptScheme`|
 |`schema:url`|Optional|string (URI)|
@@ -128,13 +128,13 @@ The root object representing the codelist or classification scheme.
 ### schema:license
 
 * **Cardinality:** Required if no `schema:conditionsOfAccess`; Repeatable
-* **Content:** string or [object reference](#object-reference), or an array of either
+* **Content:** array; each item a string, an [object reference](#object-reference), or a labeled link (a `schema:CreativeWork` with a `schema:url`). Always an array, also for a single licence
 * **Description:** Licence for the codelist. The schema requires **at least one of** `schema:license` and `schema:conditionsOfAccess`: a codelist declaring neither fails validation. Takes precedence over the equivalent `dcterms` property.
 
 ### schema:conditionsOfAccess
 
 * **Cardinality:** Required if no `schema:license`; Repeatable
-* **Content:** string, or array of string
+* **Content:** array; each item a string, an [object reference](#object-reference), or a labeled link (a `schema:CreativeWork` with a `schema:url`). Always an array
 * **Description:** Text statement of access conditions for the codelist. See `schema:license` above for the either-or requirement.
 
 ### schema:url
@@ -390,7 +390,7 @@ Any concept that appears as a value of `skos:narrower` **must** also declare `sk
 
 Unlike other CDIF profiles, the Codelist profile does **not** require every repeatable property to be serialised as an array. This recognises standard SKOS practice, which allows either a single value or an array for literal values.
 
-Which forms a property accepts is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept (`skos:hasTopConcept`, `skos:inScheme`, `skos:narrower`, `skos:broader`, `schema:license`, the labels and notes) takes a single value or an array. `skos:notation` is a single string, and the catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
+Which forms a property accepts is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept (`skos:hasTopConcept`, `skos:inScheme`, `skos:narrower`, `skos:broader`, the labels and notes) takes a single value or an array. `schema:license` and `schema:conditionsOfAccess` are always arrays. `skos:notation` is a single string, and the catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
 
 Consumers should test whether a value is a scalar or an array before iterating.
 

@@ -6,7 +6,7 @@ date: 2026-09-26
 
 # Introduction
 
-This document describes all classes and properties for the CDIF Codelist profile, which defines how classification schemes used to populate data values are represented as SKOS ConceptSchemes in JSON-LD. The profile composes the base SKOS ConceptScheme and Concept building blocks with CDIF-specific constraints: CDIF core metadata properties for the scheme, and notation (code) values and labels for all concepts. If the terms in the codelist are hierarchical, both broader and narrower relations must be asserted.
+This document describes all classes and properties for the CDIF Codelist profile, which defines how classification schemes used to populate data values are represented as SKOS ConceptSchemes in JSON-LD. The profile composes the base SKOS ConceptScheme and Concept building blocks with CDIF-specific constraints: notation (code) values and labels for all concepts. The CDIF core metadata properties of the scheme are optional here and recommended for a codelist published on its own; see [Properties shared with CDIF core](#properties-shared-with-cdif-core). If the terms in the codelist are hierarchical, both broader and narrower relations must be asserted.
 
 The implementation uses the [SKOS (Simple Knowledge Organization System)](https://www.w3.org/TR/skos-reference/) vocabulary with JSON-LD serialisation. This profile aligns with the approach described in ['Modelling of Eurostat's Statistical Classifications in ShowVoc'](https://cros.ec.europa.eu/book-page/modeling-eurostats-statistical-classifications-showvoc).
 
@@ -69,19 +69,25 @@ The root object representing the codelist or classification scheme.
 |-|-|-|
 |`@id`|**Required**|string (URI)|
 |`skos:prefLabel`|**Required**|string, language-tagged value, or array of language-tagged values|
-|`schema:identifier`|**Required**|string or `schema:PropertyValue`|
-|`schema:dateModified`|**Required**|string (ISO 8601)|
+|`schema:identifier`|Optional (recommended)|string or `schema:PropertyValue`|
+|`schema:dateModified`|Optional (recommended)|string (ISO 8601)|
 |`skos:hasTopConcept`|**Required**, repeatable|`CdifCodelistConcept`, or array of them with at least one|
-|`schema:license`|Required if no `schema:conditionsOfAccess`|array of: string, object reference, or labeled link|
-|`schema:conditionsOfAccess`|Required if no `schema:license`|array of: string, object reference, or labeled link|
+|`schema:license`|Optional (recommended), repeatable|array of: string, object reference, or labeled link|
+|`schema:conditionsOfAccess`|Optional (recommended), repeatable|array of: string, object reference, or labeled link|
 |`@context`|Optional|object|
 |`@type`|**Required**, repeatable|array of string containing `skos:ConceptScheme`|
-|`schema:url`|Optional|string (URI)|
+|`schema:url`|Optional (recommended)|string (URI)|
 |`skos:definition`|Optional|string, language-tagged value, or array of either|
 |`skos:note`|Optional|string, language-tagged value, or array of either|
-|`schema:subjectOf`|**Required**|schema:Dataset|
+|`schema:subjectOf`|Optional (recommended)|schema:Dataset|
 |`skos:altLabel`|Optional|string, language-tagged value, or array of either|
-|`schema:creator`|Optional|person, organization or object reference; an array of them; or an `@list`|
+|`schema:creator`|Optional, repeatable|array of person, organization or object reference; or an `@list` of them|
+
+### Properties shared with CDIF core
+
+`schema:identifier`, `schema:dateModified`, `schema:url`, `schema:license` or `schema:conditionsOfAccess`, and the `schema:subjectOf` catalogue record are properties of the CDIF core profile. This profile does not require them: a codelist is valid without them, which is what lets a codelist be embedded in another record, for example as the value domain of a variable.
+
+A codelist published as a document in its own right should carry them, together with `schema:name`. Such a document composes this profile with [CDIF core](https://github.com/Cross-Domain-Interoperability-Framework/profile-core), which requires them; it then also adds `schema:Dataset` to the scheme's `@type` and declares both profiles in the catalogue record. Where a standalone codelist leaves one out, SHACL reports an Info result for each: "If the semantic resource is a stand alone object, the cdifCore properties should be specified", followed by the property that is missing.
 
 ### @context
 
@@ -109,15 +115,15 @@ The root object representing the codelist or classification scheme.
 
 ### schema:identifier
 
-* **Cardinality:** Required
+* **Cardinality:** Optional (recommended)
 * **Content:** string, or [schema:PropertyValue](#schemapropertyvalue)
 * **Description:** Primary identifier for the codelist. A plain string when the identifier is a resolvable URI; a structured `schema:PropertyValue` when it is a scheme-qualified identifier such as a DOI. Takes precedence over the equivalent `dcterms` property from the base `skos:ConceptScheme`.
 
 ### schema:dateModified
 
-* **Cardinality:** Required
+* **Cardinality:** Optional (recommended)
 * **Content:** string (ISO 8601 date)
-* **Description:** Date the codelist was last modified.
+* **Description:** Date the codelist was last modified. A value that is given must be an ISO 8601 date: YYYY, YYYY-MM, YYYY-MM-DD or a date-time.
 
 ### skos:hasTopConcept
 
@@ -127,19 +133,19 @@ The root object representing the codelist or classification scheme.
 
 ### schema:license
 
-* **Cardinality:** Required if no `schema:conditionsOfAccess`; Repeatable
+* **Cardinality:** Optional (recommended), Repeatable
 * **Content:** array; each item a string, an [object reference](#object-reference), or a labeled link (a `schema:CreativeWork` with a `schema:url`). Always an array, also for a single licence
-* **Description:** Licence for the codelist. The schema requires **at least one of** `schema:license` and `schema:conditionsOfAccess`: a codelist declaring neither fails validation. Takes precedence over the equivalent `dcterms` property.
+* **Description:** Licence for the codelist. A standalone codelist should give at least one of `schema:license` and `schema:conditionsOfAccess`; one declaring neither still validates and gets a SHACL Info result. Takes precedence over the equivalent `dcterms` property.
 
 ### schema:conditionsOfAccess
 
-* **Cardinality:** Required if no `schema:license`; Repeatable
+* **Cardinality:** Optional (recommended), Repeatable
 * **Content:** array; each item a string, an [object reference](#object-reference), or a labeled link (a `schema:CreativeWork` with a `schema:url`). Always an array
-* **Description:** Text statement of access conditions for the codelist. See `schema:license` above for the either-or requirement.
+* **Description:** Text statement of access conditions for the codelist. See `schema:license` above for the either-or recommendation.
 
 ### schema:url
 
-* **Cardinality:** Optional
+* **Cardinality:** Optional (recommended)
 * **Content:** string (URI)
 * **Description:** Web location of a page describing the codelist. Where there is none, use the OGC nil URI `http://www.opengis.net/def/nil/OGC/0/missing`, which is the schema's default.
 
@@ -163,15 +169,15 @@ The root object representing the codelist or classification scheme.
 
 ### schema:creator
 
-* **Cardinality:** Optional
-* **Content:** person, organization or [object reference](#object-reference); an array of them; or a JSON-LD `@list`
-* **Description:** Author or originator of the vocabulary. Where the order of authors matters, use `@list`, since a plain array is unordered in RDF.
+* **Cardinality:** Optional, Repeatable
+* **Content:** array of person, organization or [object reference](#object-reference), at least one; or a JSON-LD `@list` of them
+* **Description:** Author or originator of the vocabulary. Always an array, also for one creator, as in CDIF core; a single agent object is not accepted. Where the order of authors matters, use `@list`, since a plain array is unordered in RDF.
 
 ### schema:subjectOf
 
-* **Cardinality:** Required
+* **Cardinality:** Optional (recommended)
 * **Content:** [schema:Dataset](#schemadataset-the-catalogue-record)
-* **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes.
+* **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes. A codelist without one declares no profile. A catalogue record that is given must meet the requirements in its section below.
 
 ## CdifCodelistConcept
 
@@ -265,7 +271,7 @@ Every concept must be typed `skos:Concept`, as the scheme is typed `skos:Concept
 
 [^ Back to TOC](#table-of-contents)
 
-The value of [`schema:subjectOf`](#schemasubjectof): a catalogue record describing the codelist as CDIF-conformant metadata. This is where profile conformance is declared. The record is typed `schema:Dataset` and marked as a catalogue record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
+The value of [`schema:subjectOf`](#schemasubjectof): a catalogue record describing the codelist as CDIF-conformant metadata. This is where profile conformance is declared. The record itself is optional; the cardinalities below apply to a record that is given. The record is typed `schema:Dataset` and marked as a catalogue record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
 
 |property|cardinality|content|
 |-|-|-|
@@ -390,7 +396,7 @@ Any concept that appears as a value of `skos:narrower` **must** also declare `sk
 
 Unlike other CDIF profiles, the Codelist profile does **not** require every repeatable property to be serialised as an array. This recognises standard SKOS practice, which allows either a single value or an array for literal values.
 
-Which forms a property accepts is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept (`skos:hasTopConcept`, `skos:inScheme`, `skos:narrower`, `skos:broader`, the labels and notes) takes a single value or an array. `schema:license` and `schema:conditionsOfAccess` are always arrays. `skos:notation` is a single string, and the catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
+Which forms a property accepts is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept (`skos:hasTopConcept`, `skos:inScheme`, `skos:narrower`, `skos:broader`, the labels and notes) takes a single value or an array. `schema:license` and `schema:conditionsOfAccess` are always arrays, and `schema:creator` is an array or an `@list`. `skos:notation` is a single string, and the catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
 
 Consumers should test whether a value is a scalar or an array before iterating.
 
@@ -404,8 +410,8 @@ JSON-LD validation here is open-world: properties the profile does not declare, 
 
 [^ Back to TOC](#table-of-contents)
 
-* **JSON Schema** validates structure: the scheme's required properties (`@id`, `@type`, `schema:subjectOf`, `skos:prefLabel`, `schema:identifier`, `schema:dateModified`, `skos:hasTopConcept`, and at least one of `schema:license` / `schema:conditionsOfAccess`); each concept's required properties (`@id`, `@type`, `skos:inScheme`, `skos:prefLabel`, `skos:notation`); the catalogue record's required properties; and bidirectional hierarchy, in that an inline `skos:narrower` concept must declare `skos:broader`.
-* **SHACL** validates RDF constraints. On the scheme: an IRI `@id`, `schema:identifier`, exactly one `schema:dateModified` matching an ISO 8601 date pattern, at least one `skos:hasTopConcept` typed `skos:Concept`, and `schema:license` or `schema:conditionsOfAccess`. On each concept reached by `skos:hasTopConcept` or `skos:narrower`: an IRI `@id`, `skos:inScheme` with `sh:class skos:ConceptScheme`, a string `skos:notation`, `skos:prefLabel`, and (`CDIFCodelistNarrowerBroaderShape`) a `skos:broader` back to its parent for a `skos:narrower` value; `sh:class skos:Concept` on `skos:broader` is only a Warning. On anything typed `skos:Concept`: `skos:prefLabel` as a string or language-tagged string, `sh:uniqueLang`, and no reflexive `skos:broader`. A catalogue record that omits `codelist/2.0` is a Violation, and a concept with no `skos:definition` gets an Info result.
+* **JSON Schema** validates structure: the scheme's required properties (`@id`, `@type`, `skos:prefLabel`, `skos:hasTopConcept`); each concept's required properties (`@id`, `@type`, `skos:inScheme`, `skos:prefLabel`, `skos:notation`); the required properties of a catalogue record that is given; and bidirectional hierarchy, in that an inline `skos:narrower` concept must declare `skos:broader`.
+* **SHACL** validates RDF constraints. On the scheme: an IRI `@id`, at most one `schema:dateModified` and that one matching an ISO 8601 date pattern, and at least one `skos:hasTopConcept` typed `skos:Concept`. A standalone scheme that lacks a CDIF core property (`schema:name`, `schema:identifier`, `schema:dateModified`, `schema:subjectOf`, a licence or access conditions, a `schema:url` or a distribution) gets an Info result for each, never a Violation. On each concept reached by `skos:hasTopConcept` or `skos:narrower`: an IRI `@id`, `skos:inScheme` with `sh:class skos:ConceptScheme`, a string `skos:notation`, `skos:prefLabel`, and (`CDIFCodelistNarrowerBroaderShape`) a `skos:broader` back to its parent for a `skos:narrower` value; `sh:class skos:Concept` on `skos:broader` is only a Warning. On anything typed `skos:Concept`: `skos:prefLabel` as a string or language-tagged string, `sh:uniqueLang`, and no reflexive `skos:broader`. A catalogue record that omits `codelist/2.0` is a Violation, and a concept with no `skos:definition` gets an Info result.
 
 The two layers do not check the same things, and neither is a superset of the other. A document that passes JSON Schema can still fail SHACL — most commonly on `sh:uniqueLang`, which JSON Schema cannot express.
 

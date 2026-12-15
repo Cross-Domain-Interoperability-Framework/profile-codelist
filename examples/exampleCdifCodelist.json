@@ -30,12 +30,14 @@
   "schema:identifier": "https://w3id.org/isample/vocabulary/material/",
   "schema:dateModified": "2024-01-01",
   "schema:url": "https://w3id.org/isample/vocabulary/material/",
-  "schema:creator": {
-    "@type": [
-      "schema:Organization"
-    ],
-    "schema:name": "iSamples project"
-  },
+  "schema:creator": [
+    {
+      "@type": [
+        "schema:Organization"
+      ],
+      "schema:name": "iSamples project"
+    }
+  ],
   "schema:license": [
     "https://creativecommons.org/licenses/by/4.0/"
   ],
